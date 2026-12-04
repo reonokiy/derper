@@ -1,0 +1,76 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "enabledManagers": ["dockerfile", "custom.regex", "github-actions"],
+  "dependencyDashboard": true,
+  "timezone": "Europe/Berlin",
+  "automerge": false,
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 2,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*datasource=(?<datasource>\\S+)\\s+depName=(?<depName>\\S+)\\r?\\nARG TAILSCALE_VERSION=(?<currentValue>v[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "versioningTemplate": "semver"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Pin Docker base images to immutable digests",
+      "matchDatasources": ["docker"],
+      "pinDigests": true
+    },
+    {
+      "description": "Auto-merge Tailscale 1.x releases after a 1-day release delay",
+      "matchPackageNames": ["tailscale/tailscale"],
+      "allowedVersions": "/^v1\\.\\d+\\.\\d+$/",
+      "ignoreUnstable": true,
+      "matchUpdateTypes": ["minor", "patch"],
+      "minimumReleaseAge": "1 day",
+      "internalChecksFilter": "strict",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false,
+      "schedule": ["at any time"]
+    },
+    {
+      "description": "Auto-merge Go builder image updates in Dockerfile",
+      "matchPackageNames": ["golang"],
+      "matchFileNames": ["Dockerfile"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "minimumReleaseAge": "1 day",
+      "internalChecksFilter": "strict",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false,
+      "schedule": ["at any time"]
+    },
+    {
+      "description": "Auto-merge distroless runtime base digest updates in Dockerfile",
+      "matchPackageNames": ["gcr.io/distroless/static-debian13"],
+      "matchFileNames": ["Dockerfile"],
+      "matchUpdateTypes": ["digest"],
+      "minimumReleaseAge": "1 day",
+      "internalChecksFilter": "strict",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false,
+      "schedule": ["at any time"]
+    },
+    {
+      "description": "Pin and auto-merge GitHub Actions updates after a 3-day release delay",
+      "matchManagers": ["github-actions"],
+      "pinDigests": true,
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "minimumReleaseAge": "3 days",
+      "internalChecksFilter": "strict",
+      "automerge": true,
+      "automergeType": "pr",
+      "platformAutomerge": false,
+      "schedule": ["at any time"]
+    }
+  ]
+}
