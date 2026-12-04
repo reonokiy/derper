@@ -80,6 +80,7 @@ import socket
 import struct
 import sys
 import time
+import zlib
 
 http_port = int(sys.argv[1])
 stun_port = int(sys.argv[2])
@@ -135,10 +136,15 @@ with socket.create_connection(("127.0.0.1", http_port), timeout=5) as sock:
         raise SystemExit(f"Upgrade: DERP returned {status_line!r}, expected HTTP/1.1 101")
     print(f"Upgrade: DERP -> {status_line}")
 
-# 4. Raw UDP RFC 5389 STUN Binding Request -> valid Binding Success Response
+# 4. Raw UDP Tailscale STUN Binding Request -> valid Binding Success Response
 txid = os.urandom(12)
 magic_cookie = b"\x21\x12\xa4\x42"
-stun_req = b"\x00\x01\x00\x00" + magic_cookie + txid
+software = b"tailnode"
+attr_software = struct.pack("!HH", 0x8022, len(software)) + software
+payload_len = len(attr_software) + 8
+body = struct.pack("!HH", 0x0001, payload_len) + magic_cookie + txid + attr_software
+fp = (zlib.crc32(body) & 0xFFFFFFFF) ^ 0x5354554E
+stun_req = body + struct.pack("!HHI", 0x8028, 4, fp)
 
 with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as udp:
     udp.settimeout(5.0)

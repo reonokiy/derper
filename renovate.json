@@ -24,10 +24,14 @@
       "pinDigests": true
     },
     {
-      "description": "Auto-merge Tailscale 1.x releases after a 1-day release delay",
+      "description": "Limit Tailscale updates to stable 1.x releases",
       "matchPackageNames": ["tailscale/tailscale"],
       "allowedVersions": "/^v1\\.\\d+\\.\\d+$/",
-      "ignoreUnstable": true,
+      "ignoreUnstable": true
+    },
+    {
+      "description": "Auto-merge Tailscale 1.x releases after a 1-day release delay",
+      "matchPackageNames": ["tailscale/tailscale"],
       "matchUpdateTypes": ["minor", "patch"],
       "minimumReleaseAge": "1 day",
       "internalChecksFilter": "strict",
